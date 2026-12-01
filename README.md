@@ -4,12 +4,12 @@ Agent IA autonome pour Linux : il lit, écrit, exécute et automatise, sous votr
 
 **Le problème.** Pour avoir un agent qui travaille vraiment sur votre machine (fichiers, shell, git, web), il faut en général payer un abonnement API à un fournisseur, chaque appel étant facturé au token. Et pour économiser, on se retrouve avec un chat web qui, lui, ne touche à rien : il ne lit pas vos fichiers, ne lance pas vos commandes, ne travaille pas en continu.
 
-**L'avantage NEMESIS.** NEMESIS réunit les deux : un agent autonome sur toute la machine, propulsé par **NemApi**, une passerelle locale qui sert les réponses de vos **abonnements web** existants (DeepSeek, Qwen, Claude, Gemini, ChatGPT, Kimi, Z.ai). Vous parlez donc à des modèles de pointe **sans clé API, sans carte bancaire, sans facturation au token**, tout en gardant un agent qui agit réellement sur votre système.
+**L'avantage NEMESIS.** NEMESIS réunit les deux : un agent autonome sur toute la machine, propulsé par **NemApi**, une passerelle locale qui utilise les sessions de vos comptes web (DeepSeek, Qwen, Claude, Gemini, ChatGPT, Kimi, Z.ai). Vous pouvez ainsi utiliser ces modèles **sans clé API ni facturation API au token**, tout en gardant un agent qui agit réellement sur votre système. Un compte fournisseur connecté est nécessaire ; les tarifs, limites et conditions de son offre web continuent de s'appliquer.
 
 **Ce que ça apporte, en une ligne chacune :**
 
 - **Autonome sur toute la machine** — fichiers, shell, recherche web, git : aucun chemin refusé, aucune limite d'itérations.
-- **Modèles de pointe sans abonnement API** — via NemApi, 7 fournisseurs pilotés depuis vos comptes web : aucun coût par token.
+- **Modèles de pointe sans abonnement API dédié** — via NemApi et vos sessions web, selon les offres et limites des fournisseurs.
 - **Trois surfaces, un seul cerveau** — CLI, interface Web et bot Telegram partagent le même moteur, la même mémoire et les mêmes sessions.
 - **Mémoire persistante** — l'agent se souvient de vos projets entre les sessions, sur toutes les interfaces.
 - **Multimodal** — il voit vos images (PNG, JPEG, WebP…) sans jamais exposer leur contenu binaire.
@@ -19,20 +19,26 @@ Développé par **Ekoue TETE** (TEJF).
 
 ---
 
-## NemApi : le moteur de modèles, en bref
+## NemApi, moteur de modèles
 
-NEMESIS est conçu pour [NemApi](https://github.com/teteekoue/NemApi), passerelle locale
-compatible OpenAI (`http://127.0.0.1:8090/v1`) qui sert les réponses d'une interface web
-de fournisseur pilotée par une extension Chromium :
+NEMESIS est conçu pour fonctionner avec **[NemApi](https://github.com/teteekoue/NemApi)**.
+Ce sont deux projets complémentaires : NEMESIS fournit l'agent, ses outils et ses interfaces ;
+NemApi connecte cet agent aux interfaces web des modèles via une extension Chromium et expose
+une API locale compatible OpenAI (`http://127.0.0.1:8090/v1`).
 
 ```
-NEMESIS (agent) ──► NemApi (FastAPI, :8090) ──► extension Chromium ──► onglet du fournisseur
-                    file de jobs, outils,       écrit / lit le DOM     (deepseek.com, chat.qwen.ai…)
-                    contexte incrémental
+CLI / Web / Telegram ──► NEMESIS (agent et outils)
+                              │ API compatible OpenAI
+                              ▼
+                       NemApi (proxy FastAPI)
+                              │ jobs navigateur
+                              ▼
+                    extension Chromium ──► session web du fournisseur
 ```
 
-- **Zéro facturation API** : le modèle réellement utilisé est celui de votre abonnement web ;
-  aucun coût par token, aucune carte bancaire.
+- **Pas de clé ou d'abonnement API fournisseur requis** : les requêtes passent par la session web
+  connectée dans le navigateur. Les offres web des fournisseurs peuvent toutefois être payantes
+  ou imposer leurs propres limites.
 - **7 fournisseurs** : `deepseek-chat`, `qwen-chat`, `claude-chat`, `gemini-chat`, `gpt-chat`,
   `kimi-chat`, `glm-chat` — le nom du modèle choisit le fournisseur.
 - **Appels d'outils natifs** : NemApi comprend les dialectes d'appel des modèles (DSML
@@ -41,10 +47,30 @@ NEMESIS (agent) ──► NemApi (FastAPI, :8090) ──► extension Chromium �
   unique et appels d'outils fiables.
 - **Images** : pièces jointes `image_url` en data URL base64 (jusqu'à 8 images de 20 Mo),
   passées par l'`input[type=file]` du fournisseur, comme une pièce jointe manuelle.
-- **Local ou distant** : joignable sur le réseau local, ou depuis l'extérieur via un tunnel
-  Cloudflare — pratique pour faire tourner NEMESIS en nuage.
+- **Local ou distant** : NemApi peut être joignable sur le réseau local ou via un tunnel
+  Cloudflare si NEMESIS tourne sur une autre machine.
 
-Installation et détails : [github.com/teteekoue/NemApi](https://github.com/teteekoue/NemApi).
+**Dépôts :** [NEMESIS-AGENT — l'agent](https://github.com/teteekoue/NEMESIS-AGENT) ·
+[NemApi — le proxy et l'extension navigateur](https://github.com/teteekoue/NemApi).
+Installation de NemApi, configuration de l'extension et intégration Nemesis :
+[README NemApi](https://github.com/teteekoue/NemApi#agents-de-code).
+
+## Architecture du dépôt NEMESIS
+
+| Composant | Rôle |
+|---|---|
+| `cli.py`, `agent.py` | Entrées CLI de l'agent |
+| `src/core/`, `src/ui/` | Boucle agent, outils, mémoire, sessions et interface CLI |
+| `providers/nemapi_v3.py` | Client NEMESIS de l'API compatible OpenAI de NemApi |
+| `web/backend/`, `web/frontend/` | Interface Web et backend de l'agent |
+| `telegram_bot.py` | Interface Telegram vers le même moteur |
+| `config.yaml` | Configuration du provider, notamment l'URL NemApi |
+| `docs/`, `NEMESIS.md` | Documentation et détails d'architecture |
+
+**NemApi n'est pas inclus dans ce dépôt** : il a son propre cycle de version et doit être
+installé/configuré séparément. NEMESIS l'appelle comme un service HTTP ; NemApi, de son côté,
+propose un profil d'intégration dédié à Nemesis. Voir [le dépôt NemApi](https://github.com/teteekoue/NemApi)
+pour son installation, son extension et les prérequis de session web.
 
 ---
 
