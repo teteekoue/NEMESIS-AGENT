@@ -1,7 +1,17 @@
-# NEMESIS-CLI
+# NEMESIS-AGENT
 
-Agent IA autonome pour Linux : lit, écrit, exécute et automatise, sous votre contrôle.
-Trois surfaces partagent le même moteur et la même mémoire : **CLI**, **Web**, **Telegram**.
+Agent IA autonome pour Linux : il lit, écrit, exécute et automatise, sous votre contrôle.
+
+**Le problème.** Les assistants IA en ligne ne touchent pas à votre machine : ils ne peuvent ni lire vos fichiers, ni lancer vos commandes, ni travailler en continu. NEMESIS-AGENT supprime cette frontière : un agent qui travaille directement sur votre système, avec vos modèles (DeepSeek, Qwen, Claude, Gemini, GPT et plus via NemApi), sans dépendre d'un service propriétaire.
+
+**Ce que ça apporte, en une ligne chacune :**
+
+- **Autonome sur toute la machine** — fichiers, shell, recherche web, git : aucun chemin refusé, aucune limite d'itérations.
+- **Trois surfaces, un seul cerveau** — CLI, interface Web et bot Telegram partagent le même moteur, la même mémoire et les mêmes sessions.
+- **Vos modèles, vos règles** — branche n'importe quel modèle via NemApi (passerelle locale compatible OpenAI) ; rien n'est envoyé à un intermédiaire que vous ne contrôlez pas.
+- **Mémoire persistante** — l'agent se souvient de vos projets entre les sessions, sur toutes les interfaces.
+- **Multimodal** — il voit vos images (PNG, JPEG, WebP…) sans jamais exposer leur contenu binaire.
+- **Extensible** — skills, sous-agents parallèles, serveurs MCP, planification de tâches réveillant l'agent tout seul.
 
 Développé par **Ekoue TETE** (TEJF).
 
@@ -155,13 +165,13 @@ résultat réel (succès ou échec) est retourné à l'agent.
 | `/approval` | Telegram : indique que tous les outils s'exécutent directement, sans confirmation |
 | `/skills` | Consulte, active ou désactive les compétences |
 | `/subagents` | Consulte et configure les profils et limites des sous-agents |
-| `/files` | Explore n’importe quel dossier du système |
+| `/files` | Explore n'importe quel dossier du système |
 | `/integrations` | Consulte ou configure GitHub et Telegram avec saisie masquée des jetons |
 | `/show` | Affiche les sorties complètes des commandes et outils |
 
-Les appels d’outils sont présentés en cartes avec leurs paramètres, leur résultat et leur durée.
-Les conversations CLI utilisent le même stockage durable que l’interface Web : `/sessions new`
-crée un fil, `/sessions open <id>` reprend son transcript et `/sessions delete <id>` l’archive.
+Les appels d'outils sont présentés en cartes avec leurs paramètres, leur résultat et leur durée.
+Les conversations CLI utilisent le même stockage durable que l'interface Web : `/sessions new`
+crée un fil, `/sessions open <id>` reprend son transcript et `/sessions delete <id>` l'archive.
 
 ### Skills : versions originales
 
@@ -173,16 +183,16 @@ seul le frontmatter ajoute `nemesis_builtin`, `source`, `source_license` et
 sources et licences (`obra/superpowers` MIT, `anthropics/skills` Apache-2.0, etc.).
 
 `cybersecurity-audit` est un guide AppSec complet : empreinte de la pile, OWASP
-Top 10, classes d’attaques par technologie, preuves, corrections, vérification,
+Top 10, classes d'attaques par technologie, preuves, corrections, vérification,
 rapport `SECURITY_AUDIT.md` et verdict. Il explique **comment** auditer ; il ne
-contient ni cadrage obligatoire, ni liste d’actions interdites, ni consignes de
-refus — l’agent reste autonome et les autorisations relèvent de l’utilisateur et
-du mécanisme d’approbation des outils.
+contient ni cadrage obligatoire, ni liste d'actions interdites, ni consignes de
+refus — l'agent reste autonome et les autorisations relèvent de l'utilisateur et
+du mécanisme d'approbation des outils.
 
 Les skills sont désactivés par défaut : `/skills` (option 6) ou Réglages → Skills.
 Les copies marquées `nemesis_builtin: true` dans
 `~/.config/nemesis-cli/tools_library/` sont rafraîchies automatiquement quand la
-version intégrée change ; une copie personnalisée n’est jamais écrasée.
+version intégrée change ; une copie personnalisée n'est jamais écrasée.
 
 ---
 
@@ -358,4 +368,4 @@ Open-source — **TEJF / Ekoue TETE**. Voir [LICENSE](LICENSE).
 
 - GitHub : [github.com/teteekoue](https://github.com/teteekoue)
 - WhatsApp : +228 98 08 44 42
-- Issues : [github.com/teteekoue/NEMESIS-AGENT/issues](https://github.com/teteekoue/NEMESIS-AGENT/issues)
+- Issues : [github.com/teteekoue/NEMESIS-AGENT/issues](https://github.com/teteekoue/NEMESIS-AGENT/issues))
